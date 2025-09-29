@@ -1,0 +1,693 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Regresion lineal simple metodo de minimos cuadrados},
+  pdfauthor={Azul Paniagua},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Regresion lineal simple metodo de minimos cuadrados}
+\author{Azul Paniagua}
+\date{2025-09-23}
+
+\begin{document}
+\maketitle
+
+\subsection{Cargamos los datos}\label{cargamos-los-datos}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# primero obtenemos los datos de mtcars}
+\FunctionTok{data}\NormalTok{(mtcars)}
+\NormalTok{mtcars}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                      mpg cyl  disp  hp drat    wt  qsec vs am gear carb
+## Mazda RX4           21.0   6 160.0 110 3.90 2.620 16.46  0  1    4    4
+## Mazda RX4 Wag       21.0   6 160.0 110 3.90 2.875 17.02  0  1    4    4
+## Datsun 710          22.8   4 108.0  93 3.85 2.320 18.61  1  1    4    1
+## Hornet 4 Drive      21.4   6 258.0 110 3.08 3.215 19.44  1  0    3    1
+## Hornet Sportabout   18.7   8 360.0 175 3.15 3.440 17.02  0  0    3    2
+## Valiant             18.1   6 225.0 105 2.76 3.460 20.22  1  0    3    1
+## Duster 360          14.3   8 360.0 245 3.21 3.570 15.84  0  0    3    4
+## Merc 240D           24.4   4 146.7  62 3.69 3.190 20.00  1  0    4    2
+## Merc 230            22.8   4 140.8  95 3.92 3.150 22.90  1  0    4    2
+## Merc 280            19.2   6 167.6 123 3.92 3.440 18.30  1  0    4    4
+## Merc 280C           17.8   6 167.6 123 3.92 3.440 18.90  1  0    4    4
+## Merc 450SE          16.4   8 275.8 180 3.07 4.070 17.40  0  0    3    3
+## Merc 450SL          17.3   8 275.8 180 3.07 3.730 17.60  0  0    3    3
+## Merc 450SLC         15.2   8 275.8 180 3.07 3.780 18.00  0  0    3    3
+## Cadillac Fleetwood  10.4   8 472.0 205 2.93 5.250 17.98  0  0    3    4
+## Lincoln Continental 10.4   8 460.0 215 3.00 5.424 17.82  0  0    3    4
+## Chrysler Imperial   14.7   8 440.0 230 3.23 5.345 17.42  0  0    3    4
+## Fiat 128            32.4   4  78.7  66 4.08 2.200 19.47  1  1    4    1
+## Honda Civic         30.4   4  75.7  52 4.93 1.615 18.52  1  1    4    2
+## Toyota Corolla      33.9   4  71.1  65 4.22 1.835 19.90  1  1    4    1
+## Toyota Corona       21.5   4 120.1  97 3.70 2.465 20.01  1  0    3    1
+## Dodge Challenger    15.5   8 318.0 150 2.76 3.520 16.87  0  0    3    2
+## AMC Javelin         15.2   8 304.0 150 3.15 3.435 17.30  0  0    3    2
+## Camaro Z28          13.3   8 350.0 245 3.73 3.840 15.41  0  0    3    4
+## Pontiac Firebird    19.2   8 400.0 175 3.08 3.845 17.05  0  0    3    2
+## Fiat X1-9           27.3   4  79.0  66 4.08 1.935 18.90  1  1    4    1
+## Porsche 914-2       26.0   4 120.3  91 4.43 2.140 16.70  0  1    5    2
+## Lotus Europa        30.4   4  95.1 113 3.77 1.513 16.90  1  1    5    2
+## Ford Pantera L      15.8   8 351.0 264 4.22 3.170 14.50  0  1    5    4
+## Ferrari Dino        19.7   6 145.0 175 3.62 2.770 15.50  0  1    5    6
+## Maserati Bora       15.0   8 301.0 335 3.54 3.570 14.60  0  1    5    8
+## Volvo 142E          21.4   4 121.0 109 4.11 2.780 18.60  1  1    4    2
+\end{verbatim}
+
+\subsection{Selección de variables}\label{selecciuxf3n-de-variables}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# seleccionamos solo algunas variables aleatoriamente}
+\NormalTok{datos }\OtherTok{\textless{}{-}}\NormalTok{ mtcars[, }\FunctionTok{c}\NormalTok{(}\StringTok{"mpg"}\NormalTok{, }\StringTok{"cyl"}\NormalTok{, }\StringTok{"hp"}\NormalTok{, }\StringTok{"wt"}\NormalTok{, }\StringTok{"disp"}\NormalTok{)]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Análisis exploratorio}\label{anuxe1lisis-exploratorio}
+
+A continuación se hacen los gráficos de dispersión y las matrices de
+varianzas, covarianzas y correlaciones
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# hacemos los gráficos de dispersión}
+\FunctionTok{pairs}\NormalTok{(datos, }\AttributeTok{main =} \StringTok{"Gráficos de dispersión"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-3-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# para la matriz de varianzas y covarianzas}
+\NormalTok{matriz\_covarianzas }\OtherTok{\textless{}{-}} \FunctionTok{cov}\NormalTok{(datos)}
+\FunctionTok{print}\NormalTok{(}\StringTok{"Matriz de varianzas y covarianzas:"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "Matriz de varianzas y covarianzas:"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{print}\NormalTok{(matriz\_covarianzas)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##              mpg        cyl         hp         wt       disp
+## mpg    36.324103  -9.172379 -320.73206  -5.116685  -633.0972
+## cyl    -9.172379   3.189516  101.93145   1.367371   199.6603
+## hp   -320.732056 101.931452 4700.86694  44.192661  6721.1587
+## wt     -5.116685   1.367371   44.19266   0.957379   107.6842
+## disp -633.097208 199.660282 6721.15867 107.684204 15360.7998
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# hacemos la matriz de correlaciones}
+\NormalTok{matriz\_correlaciones }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(datos)}
+\FunctionTok{print}\NormalTok{(}\StringTok{"Matriz de correlaciones:"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "Matriz de correlaciones:"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{print}\NormalTok{(matriz\_correlaciones)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##             mpg        cyl         hp         wt       disp
+## mpg   1.0000000 -0.8521620 -0.7761684 -0.8676594 -0.8475514
+## cyl  -0.8521620  1.0000000  0.8324475  0.7824958  0.9020329
+## hp   -0.7761684  0.8324475  1.0000000  0.6587479  0.7909486
+## wt   -0.8676594  0.7824958  0.6587479  1.0000000  0.8879799
+## disp -0.8475514  0.9020329  0.7909486  0.8879799  1.0000000
+\end{verbatim}
+
+Podemos observar que la variable mpg está fuertemente relacionada con la
+variable wt, aunque es inversamente proporcional. Esto se demuestra en
+las gráficas ya que se ve una tendencia lineal negativa, además de que
+en la matriz de varianzas y covarianzas, es el valor más cercano a 1, o
+en este caso, a -1. Hay otras variables que están fuertemente
+correlacionadas, como disp y wit, pero ese no es nuestro enfoque para
+esta actividad.
+
+\subsection{Método de mínimos
+cuadrados}\label{muxe9todo-de-muxednimos-cuadrados}
+
+Usamos el método de los mínimos cuadrados para sacar la regresión lineal
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# guardamos en variable dependiente e independiente }
+\NormalTok{Y }\OtherTok{\textless{}{-}}\NormalTok{ mtcars}\SpecialCharTok{$}\NormalTok{mpg}
+\NormalTok{X }\OtherTok{\textless{}{-}}\NormalTok{ mtcars}\SpecialCharTok{$}\NormalTok{wt}
+
+\CommentTok{\# agregamos una columa de 1s para el intercepto}
+\NormalTok{X\_matrix }\OtherTok{\textless{}{-}} \FunctionTok{cbind}\NormalTok{(}\DecValTok{1}\NormalTok{, X)}
+
+\CommentTok{\# estimamos por mínimos cuadrados (beta = (X\textquotesingle{}X)\^{}({-}1) X\textquotesingle{}Y)}
+\NormalTok{beta }\OtherTok{\textless{}{-}} \FunctionTok{solve}\NormalTok{(}\FunctionTok{t}\NormalTok{(X\_matrix) }\SpecialCharTok{\%*\%}\NormalTok{ X\_matrix) }\SpecialCharTok{\%*\%} \FunctionTok{t}\NormalTok{(X\_matrix) }\SpecialCharTok{\%*\%}\NormalTok{ Y}
+\NormalTok{beta}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##        [,1]
+##   37.285126
+## X -5.344472
+\end{verbatim}
+
+La ecuación obtenida fue mpg = 37.285126 - 5.344472*wt
+
+A continuación, volveremos a sacar la regresión lineal pero usando la
+función de regresión de R
+
+\subsection{Regresión lineal en R}\label{regresiuxf3n-lineal-en-r}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modelo\_lm }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(mpg }\SpecialCharTok{\textasciitilde{}}\NormalTok{ wt, }\AttributeTok{data =}\NormalTok{ mtcars)}
+\FunctionTok{coef}\NormalTok{(modelo\_lm)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## (Intercept)          wt 
+##   37.285126   -5.344472
+\end{verbatim}
+
+Como podemos observar, coincide con el método de mínimos cuadrados
+siendo mpg = 37.285126 - 5.344472*wt
+
+\subsection{Representación gráfica}\label{representaciuxf3n-gruxe1fica}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(lmtest)    }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: zoo
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'zoo'
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:base':
+## 
+##     as.Date, as.Date.numeric
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tseries)   }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Registered S3 method overwritten by 'quantmod':
+##   method            from
+##   as.zoo.data.frame zoo
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# usamos las variables que ya teníamos definidas (X y Y)}
+
+\FunctionTok{plot}\NormalTok{(X, Y,}
+     \AttributeTok{col=}\StringTok{"blue"}\NormalTok{,}
+     \AttributeTok{ylab=}\StringTok{"Millas por galón (mpg)"}\NormalTok{,}
+     \AttributeTok{xlab=}\StringTok{"Peso (1000 lbs)"}\NormalTok{,}
+     \AttributeTok{main=}\StringTok{"Regresión Lineal"}\NormalTok{)}
+
+
+\CommentTok{\# usamos el modelo obtenido con lm}
+\FunctionTok{abline}\NormalTok{(modelo\_lm, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{lwd=}\DecValTok{2}\NormalTok{)}
+
+\CommentTok{\# escribimos la ecuación en el gráfico}
+\NormalTok{prueba }\OtherTok{\textless{}{-}} \FunctionTok{paste0}\NormalTok{(}\StringTok{"mpg = "}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{coef}\NormalTok{(modelo\_lm)[}\DecValTok{1}\NormalTok{], }\DecValTok{2}\NormalTok{), }\StringTok{" {-} "}\NormalTok{, }\FunctionTok{abs}\NormalTok{(}\FunctionTok{round}\NormalTok{(}\FunctionTok{coef}\NormalTok{(modelo\_lm)[}\DecValTok{2}\NormalTok{], }\DecValTok{2}\NormalTok{)), }\StringTok{" * wt"}\NormalTok{)}
+\FunctionTok{text}\NormalTok{(}\AttributeTok{x=}\DecValTok{5}\NormalTok{, }\AttributeTok{y=}\DecValTok{30}\NormalTok{, prueba, }\AttributeTok{col=}\StringTok{"darkred"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-6-1.pdf}}
+
+La gráfica nos muestra que la regresión lineal sí sigue la tendencia de
+los puntos, aunque no los atraviese a todos, ya que están muy dispersos
+
+\subsection{Coeficiente de
+determinación}\label{coeficiente-de-determinaciuxf3n}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# sacamos el coeficiente de determinación}
+\FunctionTok{summary}\NormalTok{(modelo\_lm)}\SpecialCharTok{$}\NormalTok{r.squared  }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 0.7528328
+\end{verbatim}
+
+Este valor nos muestra que el modelo explica aproximadamente el 75.3\%
+de la variabilidad en mpg a partir del peso del auto. Este valor es muy
+alto, por lo que nos confirma que wt es un buen predictor de mpg
+
+\subsection{Validación del modelo}\label{validaciuxf3n-del-modelo}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# vemos la significancia de los coeficientes}
+\FunctionTok{summary}\NormalTok{(modelo\_lm)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = mpg ~ wt, data = mtcars)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -4.5432 -2.3647 -0.1252  1.4096  6.8727 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  37.2851     1.8776  19.858  < 2e-16 ***
+## wt           -5.3445     0.5591  -9.559 1.29e-10 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 3.046 on 30 degrees of freedom
+## Multiple R-squared:  0.7528, Adjusted R-squared:  0.7446 
+## F-statistic: 91.38 on 1 and 30 DF,  p-value: 1.294e-10
+\end{verbatim}
+
+Podemos ver que el intercepto (37.2851, p \textless{} 2e - 16) es
+significativo, aunque si lo interpretamos directamente, es decir, mpg
+cuando wt = 0 no tiene mucho sentido en la práctica porque no existen
+autos con peso cero. El coeficiente de wt es muy significativo ya que
+nos muestra que por cada aumento de 1000 libras en peso, el rendimiento
+mpg disminuye en 5.34 millas por galón en promedio. El F-statistic nos
+indica que el modelo globalmente hablando es muy significativo.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# linealidad}
+\FunctionTok{plot}\NormalTok{(}\FunctionTok{fitted}\NormalTok{(modelo\_lm), }\FunctionTok{resid}\NormalTok{(modelo\_lm),}
+     \AttributeTok{main=}\StringTok{"Residuos vs Valores predichos"}\NormalTok{,}
+     \AttributeTok{xlab=}\StringTok{"Valores predichos"}\NormalTok{,}
+     \AttributeTok{ylab=}\StringTok{"Residuos"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h=}\DecValTok{0}\NormalTok{, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{lwd=}\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-9-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{resettest}\NormalTok{(modelo\_lm)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  RESET test
+## 
+## data:  modelo_lm
+## RESET = 5.1315, df1 = 2, df2 = 28, p-value = 0.01263
+\end{verbatim}
+
+Para un modelo lineal válido, se busca que los residuos estén
+distribuidos aleatoriamente alrededor de 0 sin patrones claros. Este
+gráfico de residuos vs valores predichos muestra un poco de
+aleatoriedad, aunque sí se ve que están más cargados de un lado (centro
+y derecho) y hay algunas partes que parecen tener una tendencia o
+patrón. Esto nos muestra que la relación no es perfectamente lineal.
+
+El reset test nos muestra un estadístico = 5.1315, p = 0.0126
+\textless{} 0.05
+
+En este caso, la hipótesis H0 es que el modelo cumple linealidad y está
+bien especificado, mientras que H1 es que el modelo está mal
+especificado y faltan términos no lineales o más variables
+
+Como el p-value es menor a 0.05, podemos rechazar H0 y decir qu ehay
+evidencia de que hay una mala especificación
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# media cero de los residuos}
+\FunctionTok{t.test}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm)) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  One Sample t-test
+## 
+## data:  resid(modelo_lm)
+## t = 1.3586e-16, df = 31, p-value = 1
+## alternative hypothesis: true mean is not equal to 0
+## 95 percent confidence interval:
+##  -1.0803  1.0803
+## sample estimates:
+##    mean of x 
+## 7.196392e-17
+\end{verbatim}
+
+Para esta prueba, se obtiene lo siguiente:
+
+La hipótesis nula H0 es que la media de los residuos es igual a 0 La H1
+es que la media de los residuos es distinta de 0
+
+Se obtuvo que
+
+t ≈ 1.36e-16 (muy cercano a cero)
+
+df = 31 (grados de libertad)
+
+p-value = 1
+
+Media estimada ≈ 7.19e-17 casi cero
+
+Intervalo de confianza 95\%: (-1.08, 1.08), que contiene al 0.
+
+Como el p-value = 1, no se rechaza H0. Podemos ver que la media de los
+residuos es estadísticamente igual a 0. Con estos resultados, el modelo
+no presenta sesgo sistemático, ya que en promedio, los errores se
+compensan y no tienden ni a sobrestimar ni subestimar el rendimiento
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# distribución normal de los residuos}
+\FunctionTok{shapiro.test}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm))   }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Shapiro-Wilk normality test
+## 
+## data:  resid(modelo_lm)
+## W = 0.94508, p-value = 0.1044
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# gráficas adicionales}
+\FunctionTok{qqnorm}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm)); }\FunctionTok{qqline}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm), }\AttributeTok{col=}\StringTok{"red"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-11-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{hist}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm), }\AttributeTok{main=}\StringTok{"Histograma de residuos"}\NormalTok{, }\AttributeTok{col=}\StringTok{"lightblue"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-11-2.pdf}}
+
+Para esto, obtuvimos los siguientes resultados
+
+Estadístico W = 0.9451, p-value = 0.1044
+
+Tenemos la hipótesis H0 que nos indica que los residuos siguen una
+distribución normal, mientras que en la H1 los residuos no siguen una
+distribución normal. Como p \textgreater{} 0.05, no se rechaza H0, por
+lo que no hay evidencia estadística de que los residuos se desvíen de la
+normalidad
+
+En el QQ plot, la mayoría de los puntos siguen bastante bien la línea
+roja, aunque hay ligeras desviaciones en los extremos, y el histograma
+muestra algo parecido a una campana, no es perfecto pero sí es
+razonablemente simétrico
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# homocedasticidad (varianza constante)}
+\FunctionTok{bptest}\NormalTok{(modelo\_lm)   }\CommentTok{\# test de Breusch{-}Pagan}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  studentized Breusch-Pagan test
+## 
+## data:  modelo_lm
+## BP = 0.040438, df = 1, p-value = 0.8406
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{bptest}\NormalTok{(modelo\_lm, }\AttributeTok{varformula =} \SpecialCharTok{\textasciitilde{}}\NormalTok{ X }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(X}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{), }\AttributeTok{data=}\NormalTok{mtcars) }\CommentTok{\# test de White}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  studentized Breusch-Pagan test
+## 
+## data:  modelo_lm
+## BP = 1.3663, df = 2, p-value = 0.505
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# gráfica residuos vs valores ajustados}
+\FunctionTok{plot}\NormalTok{(}\FunctionTok{fitted}\NormalTok{(modelo\_lm), }\FunctionTok{resid}\NormalTok{(modelo\_lm), }\AttributeTok{main=}\StringTok{"Homocedasticidad"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h=}\DecValTok{0}\NormalTok{, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{lwd=}\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-12-1.pdf}}
+
+Se obtuvo que
+
+BP = 0.0404, p-value = 0.8406
+
+Para este caso, nuestra H0 es que hay una varianza constante
+(homocedasticidad). H1 es que la varianza no es constante, es decir, hay
+heterocedasticidad
+
+Como p \textgreater{} 0.05, entonces no hay suficiente evidencia de
+heterocedasticidad y no se rechaza H0
+
+Para el test de white se obtuvo
+
+BP = 1.3663, p-value = 0.505
+
+Y se llega a la misma conclusión en donde no se rechaza H0
+
+En el gráfico, los puntos se dispersan alrededor de 0 sin un patrón de
+``embudo'' claro, y no hay un patrón sistemático fuerte. Todo esto nos
+indica que el modelo cumple con el supuesto de homocedasticidad: la
+varianza de los errores es aproximadamente constante en todo el rango de
+valores predichos, esto significa que las predicciones son estables y
+los errores no dependen sistemáticamente del nivel de mpg predicho.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# independencia }
+\FunctionTok{dwtest}\NormalTok{(modelo\_lm)   }\CommentTok{\# Durbin{-}Watson}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Durbin-Watson test
+## 
+## data:  modelo_lm
+## DW = 1.2517, p-value = 0.0102
+## alternative hypothesis: true autocorrelation is greater than 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# gráfica residuos}
+\FunctionTok{plot}\NormalTok{(}\FunctionTok{resid}\NormalTok{(modelo\_lm), }\AttributeTok{type=}\StringTok{"o"}\NormalTok{, }\AttributeTok{main=}\StringTok{"Independencia de residuos"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h=}\DecValTok{0}\NormalTok{, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{lwd=}\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Regresion-lineal-simple-metodos-de-minimos-cuadrados_files/figure-latex/unnamed-chunk-13-1.pdf}}
+
+En el test de Durbin-Watson se obtuvo DW = 1.2517. Tenemos la hipótesis
+nula H0 que establece que no hay autocorrelación en los residuos,
+mientras que H1 establece que sí existe autocorrelación positiva en los
+residuos
+
+Como el valor p es igual a 0.0102, entonces se rechaza H0. Esto nos
+indica que hay evidencia de autocorrelación positiva en los residuos.
+
+La gráfica muestra que los residuos tienen cierta tendencia a agruparse
+en secuencias por encima o por debajo de 0, lo cual nos confirma lo
+detectado por el test.
+
+Estos resultados nos indican que el modelo no cumple con la
+independencia de los residuos. Esto significa que los errores están
+correlacionados, ya que cuando un auto tiene un error positivo en mpg,
+es más probable que el siguiente tambbién lo tenga. Esto implica que el
+modelo lineal simple con solo wt no captura todo lo que afecta a mpg,
+por lo que conviene incluir más variables o considerar algún modelo más
+complejo para mejorar el ajuste.
+
+\subsection{Conclusiones}\label{conclusiones}
+
+En conclusión, el modelo de regresión lineal simple usando mpg y wt es
+estadísticamente significativo y explicó aproximadamente el 75\% de la
+variabilidad del rendimiento de combustiple mpg en función del peso del
+automóvil. El coeficiente estimado para wt fue de -5.34, lo que
+significa que en promedio, por cada 1000 libras adicionales de peso, el
+rendimiento disminuye en 5.34 millas por galón.
+
+Al validar los distintos supuestos del modelo se encontró que
+
+\begin{itemize}
+\item
+  En la significancia de los coeficientes, tanto el intercepto como la
+  pendiente son altamente singificativos
+\item
+  La media cero de los residuos nos muestra que los errores tienen media
+  casi igual a 0, lo cual nos indica que no hay algún sesgo sistemático
+\item
+  Con respecto a la normalidad de los residuos, el test de Shapiro-Wilk
+  y el QQ plot nos muestran que los residuos se ajustan razonablemente
+  bien a una distribucuón normal
+\item
+  Con respecto a la homocedasticidad, los tests de Breusch-Pagan y White
+  nos indican que los residuos presentan varianza constante.
+\item
+  Respecto a la linealidad, el test RESET sugiere que la relación no es
+  perfectamente lineal y que el uso de más variables o de términos no
+  lineales pueden ayudar a mejorar el modelo
+\item
+  La independencia de los residuos nos detectó una autocorrelación
+  positiva, lo cual implica que los errores no son completamente
+  independientes.
+\end{itemize}
+
+Para resumir, el modelo lineal simple con wt es una muy buena primera
+aproximación para explicar el consumo de combustible, pero tiene algunas
+limitaciones en la linealidad e independencia de los residuos. Es por
+ello, que para mejorar el ajuste y cumplir los supuestos, recomendaría
+incluir más variables predictoras y/o probar modelos no lineales
+
+\end{document}

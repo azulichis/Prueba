@@ -1,0 +1,233 @@
+---
+title: "Analisis de varianza Resistencia"
+author: "Azul Fernanda Paniagua Bucio"
+date: "2025-09-26"
+output: html_document
+---
+
+# Cargamos los datos
+
+```{r}
+
+df <- read.csv("resistencia-1.csv", stringsAsFactors = FALSE)
+
+df
+```
+
+
+# Análisis exploratorio
+
+
+```{r}
+library(dplyr)
+
+medias <- df %>%
+  group_by(Concentracion) %>%
+  summarise(n = n(), media = mean(Resistencia, na.rm = TRUE), sd = sd(Resistencia, na.rm = TRUE), mediana = median(Resistencia, na.rm = TRUE))
+print(medias)
+
+```
+
+
+Para este caso, la resistencia aumenta conforme aumenta la concentración, esto nos muestra una relación positiva entre concentración y resistencia. La desviación estándar nos muestra que la variabilidad es moderada y es ligeramente menor para concentración, lo cual nos sugiere que los datos son más consistentes en ese grupo. 
+
+Para la mediana obtuvimos valores cercanos a la media, opr lo que la distribución no está tan fuertemente sesgada
+
+```{r}
+library(ggplot2)
+
+
+df$Concentracion <- as.factor(df$Concentracion)
+
+# Boxplot resistencia por concentración
+ggplot(df, aes(x = Concentracion, y = Resistencia)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.15, alpha = 0.6) +
+  labs(title = "Boxplot: Resistencia por concentracion",
+       x = "Concentración",
+       y = "Resistencia") +
+  theme_minimal()
+```
+
+
+Esto nos permite ver que cada grupo muestra que se aumenta la resistencia si se aumenta la concentración. Las medianas se ubican cerca de los centros de las cajas, aunque la concentración 15 no se ve así. Para la concentración 5, los valores de resistencia se ven concentrados en la caja, pero hay un outlier cercano a 15. Para la concentración 10 la mediana ronda 16 y parece haber más variabilidad que en la concentración 5.  La concentración 15 parece tener valores más estables y ser el grupo con menos dispersión. La concentración 20 tiene algunos puntos cercanos a 25.
+
+# Hipótesis estadística
+
+La hipótesis es que 
+H0: μ1 = μ2 = μ3 = μ4  (las medias de resistencia entre los tratamientos son iguales)
+H1: Al menos una es diferente a las otras
+
+
+# Anova: Suma de cuadrados medios
+
+
+```{r}
+
+# Primero preparamos los datos
+df_clean <- df %>% filter(!is.na(Resistencia), !is.na(Concentracion))
+N <- nrow(df_clean)
+k <- nlevels(df_clean$Concentracion)
+grand_mean <- mean(df_clean$Resistencia)
+
+```
+
+
+```{r}
+df_clean$Concentracion <- as.factor(df_clean$Concentracion)
+
+# Suma de cuadrados 
+
+group_stats <- df_clean %>% group_by(Concentracion) %>%
+  summarise(n = n(), mean_g = mean(Resistencia))
+SSB <- sum(group_stats$n * (group_stats$mean_g - grand_mean)^2)
+
+
+SSE <- df_clean %>%
+  left_join(group_stats, by = "Concentracion") %>%
+  mutate(ss = (Resistencia - mean_g)^2) %>%
+  summarise(SSE = sum(ss)) %>%
+  pull(SSE)
+
+SST <- sum((df_clean$Resistencia - grand_mean)^2)  # total
+# Comprobación: SST = SSB + SSE (pequeñas diferencias por NA o redondeo)
+check <- SST - (SSB + SSE)
+
+dfb <- k - 1
+dfw <- N - k
+MSB <- SSB / dfb
+MSW <- SSE / dfw
+F_manual <- MSB / MSW
+p_manual <- 1 - pf(F_manual, dfb, dfw)
+
+cat("ANOVA sumas de cuadrados:\n")
+cat(sprintf(" N = %d, k = %d, grand mean = %.4f\n", N, k, grand_mean))
+cat(sprintf(" SST = %.4f\n SSB (intergrupos) = %.4f\n SSE (intragrupos) = %.4f\n check (SST-SSB-SSE) = %.4e\n", SST, SSB, SSE, check))
+cat(sprintf(" df_between = %d, df_within = %d\n MSB = %.4f, MSW = %.4f\n F = %.4f, p-valor = %.4g\n\n", dfb, dfw, MSB, MSW, F_manual, p_manual))
+
+
+```
+
+Se obtuvo que en total hay 24 observaciones, hay 4 números de grupos, la media general es 15.96 (el promedio de todas las resistencias), el SST es de 512.96 (la variabilidad total en los datos), SSB es 382.79 (variabilidad explicada por las diferencias entre las concentraciones), SSE = 130.17 (variabilidad dentro de los grupos).
+
+Hay 3 grados de libertad entre los grupos y dentro de grupos hay 20. El MSB es de 127.60, el MSW de 6.51, la F de 19.61 y p = 3.59e-06
+
+Al interpretar esto, vemos que F es grande comparado con lo esperado bajo la hipótesis nula en la que todas las medias de resistencia son iguales. El valor p es mucho menor a 0.05 por lo que podemos rechazar la hipótesis nula. Así que en conclusión hay evidencia suficiente para decir que la resistencia es distinta según la concentración 
+
+
+# ANOVA en R
+
+```{r}
+
+# 5) ANOVA en R
+modelo <- aov(Resistencia ~ Concentracion, data = df_clean)
+print(summary(modelo))
+
+
+
+```
+
+Este resumen del anovs clásico en r nos muestra que también hay 3 grados de libertad entre grupos y dentro de grupos son 20. En la suma de cuadrados, tenemos 127.60 que es el promedio de variabilidad entre grupos y 6.51 u es el promedio de variabilidad dentro de los grupos. El F value es de 19.61, que representa la razón entre la variabilidad explicada (la que es entre grupos) y la no explicada (la que es dentro de los grupos). El valor p es demasiado pequeño y menor a 0.05, por lo que hay suficiente evidencia para decir que la resistencia difiere según la concentración
+
+```{r}
+
+
+# Diferencias por pares
+tuk <- TukeyHSD(modelo)
+print(tuk)
+# Grafico
+plot(tuk, las = 1) 
+
+
+```
+
+La tabla nos muestra primero que la concentración 10 tiene una resistencia significativamente mayor que la 5. La concentración15 es significativamente mayor que la 5. Además, la concentración 20 también es mayor que la 5. Sin embargo, no hay alguna diferencia significativa entre las concentraciones 10 y 15. La concentración 20 es significativamente mayor que la 10 y 15
+
+En el gráfico, cada línea representa un intervalo de confianza para la diferencia de medias, y aquellas que no cruzan el 0 son las que obtuvieron un valor p significativo
+
+Así que en resumen, la concentración 5 siempre produce menor resistencia, las concentraciiones 10 y 15 son muy similares, la concentración 20 es la que más resiste
+
+
+# Validación de supuestos
+
+```{r}
+
+# Normalidad 
+# Usamos Shapiro-Wilk
+normalidad <- by(df_clean$Resistencia, df_clean$Concentracion, function(x) {
+  n <- length(x)
+  res <- list(n = n)
+  res$shapiro <- tryCatch(shapiro.test(x), error = function(e) e)
+  return(res)
+})
+
+# Imprimir resultados
+for (grupo in names(normalidad)) {
+  cat("\nGrupo:", grupo, "\n")
+  print(normalidad[[grupo]])
+}
+
+```
+
+
+```{r}
+
+# Homocedasticidad
+
+bart <- bartlett.test(Resistencia ~ Concentracion, data = df_clean)
+print(bart)
+
+
+levene_res <- car::leveneTest(Resistencia ~ Concentracion, data = df_clean)
+print(levene_res)
+
+
+```
+
+La hipótesis nuka del Shapiro-Wilk test es que los datos provienen de una distribución normal. Todos los valores p en todos los grupos son mayores a 0.05, por lo que no hay suficiente evidencia para rechazar la normalidad en ninguno. Esto significa que los datos de cada concentración pueden considerarse normales
+
+
+```{r}
+
+
+
+# Independencia 
+
+library(lmtest)
+dw <- dwtest(modelo)
+print(dw)
+
+
+```
+
+Obtenemos que el valor de DW es muy cercano a 2 y el valor p es mayor que 0.05, por lo que no se rechaza la hipótesis nula ya que no hay evidencia de autocorrelación en los residuos
+
+```{r}
+
+# Plots diagnósticos
+par(mfrow = c(2,2))
+plot(modelo)  
+par(mfrow = c(1,1))
+
+
+
+```
+
+
+En la tabla de residuals vs fitted se muestra que los puntos no tienen una forma curva clara, aunque sí parece que hay líneas verticales, las cuales representan las concentraciones, no parece haber violación de linealidad. 
+
+En el QQ Residuals, vemos que los puntos están bastante alineados con la diagonal, aunque solo hay ligeras desviaciones en las colas, así que la normalidad de residuos se cumple
+
+La gráfica de Scale Location nos muestra que la línea roja es bastante plana, expecto en una parte pequeña, pero esto no es un problema grave de heterocedasticidad
+
+El gráfico de Residuals vs Factor Levels nos muestra que todos los grupos están centrados alrededor de 0 con dispersión similar
+
+
+# Conclusión
+
+En conclusión, los boxplots nos revelaron que hay una relación positiva entre ambas variables (concentración y resistencia). El análisis de varianza o ANOVA nos indicó diferencias estadísticamente significativas entre las medias de resistencia de los distintos niveles de concentración, lo cual nos confirma que la concentración influye de manera significativa en la resistencia. El análisis post-hoc nos mostró que la concentración 5 presenta valores de resistencia significativamente menores que las demás. Las concentraciones 10 y 15 no presentan diferencias muy grandes entre sí, mientras que la concentración 20 es la que genera mayor resistencia. 
+
+La validación de supuestos nos confirma la normalidad, independencia y homogeneidad de varianzas. Debido a que estos supuestos se cumplen, los resultados del ANOVA son confiables y válidos.
+
+En conclusión, se demostró que entre mayor concentración, mayor resistencia. Por ejemlo, la concentración más baja, es decir la 5, produce resistencias más débiles, mientras que la concentración más alta (20), genera la resistencia más grande.
+

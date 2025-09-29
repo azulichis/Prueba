@@ -1,0 +1,286 @@
+---
+title: "Regresion lineal simple metodo de minimos cuadrados"
+author: "Azul Paniagua"
+date: "2025-09-23"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+## Cargamos los datos
+
+```{r}
+# primero obtenemos los datos de mtcars
+data(mtcars)
+mtcars
+```
+
+## Selección de variables
+
+
+```{r}
+# seleccionamos solo algunas variables aleatoriamente
+datos <- mtcars[, c("mpg", "cyl", "hp", "wt", "disp")]
+```
+
+## Análisis exploratorio
+
+A continuación se hacen los gráficos de dispersión y las matrices de varianzas, covarianzas y correlaciones
+
+```{r}
+# hacemos los gráficos de dispersión
+pairs(datos, main = "Gráficos de dispersión")
+
+# para la matriz de varianzas y covarianzas
+matriz_covarianzas <- cov(datos)
+print("Matriz de varianzas y covarianzas:")
+print(matriz_covarianzas)
+
+# hacemos la matriz de correlaciones
+matriz_correlaciones <- cor(datos)
+print("Matriz de correlaciones:")
+print(matriz_correlaciones)
+
+```
+
+
+Podemos observar que la variable mpg está fuertemente relacionada con la variable wt, aunque es inversamente proporcional. Esto se demuestra en las gráficas ya que se ve una tendencia lineal negativa, además de que en la matriz de varianzas y covarianzas, es el valor más cercano a 1, o en este caso, a -1. Hay otras variables que están fuertemente correlacionadas, como disp y wit, pero ese no es nuestro enfoque para esta actividad. 
+
+
+## Método de mínimos cuadrados
+
+Usamos el método de los mínimos cuadrados para sacar la regresión lineal
+
+```{r}
+# guardamos en variable dependiente e independiente 
+Y <- mtcars$mpg
+X <- mtcars$wt
+
+# agregamos una columa de 1s para el intercepto
+X_matrix <- cbind(1, X)
+
+# estimamos por mínimos cuadrados (beta = (X'X)^(-1) X'Y)
+beta <- solve(t(X_matrix) %*% X_matrix) %*% t(X_matrix) %*% Y
+beta
+```
+
+La ecuación obtenida fue mpg = 37.285126 - 5.344472*wt  
+
+A continuación, volveremos a sacar la regresión lineal pero usando la función de regresión de R
+
+## Regresión lineal en R
+
+```{r}
+modelo_lm <- lm(mpg ~ wt, data = mtcars)
+coef(modelo_lm)
+```
+
+Como podemos observar, coincide con el método de mínimos cuadrados siendo mpg = 37.285126 - 5.344472*wt
+
+## Representación gráfica
+
+
+```{r}
+library(lmtest)    
+library(tseries)   
+
+# usamos las variables que ya teníamos definidas (X y Y)
+
+plot(X, Y,
+     col="blue",
+     ylab="Millas por galón (mpg)",
+     xlab="Peso (1000 lbs)",
+     main="Regresión Lineal")
+
+
+# usamos el modelo obtenido con lm
+abline(modelo_lm, col="red", lwd=2)
+
+# escribimos la ecuación en el gráfico
+prueba <- paste0("mpg = ", round(coef(modelo_lm)[1], 2), " - ", abs(round(coef(modelo_lm)[2], 2)), " * wt")
+text(x=5, y=30, prueba, col="darkred")
+
+```
+
+La gráfica nos muestra que la regresión lineal sí sigue la tendencia de los puntos, aunque no los atraviese a todos, ya que están muy dispersos
+
+
+## Coeficiente de determinación
+
+```{r}
+# sacamos el coeficiente de determinación
+summary(modelo_lm)$r.squared  
+
+```
+
+Este valor nos muestra que el modelo explica aproximadamente el 75.3% de la variabilidad en mpg a partir del peso del auto. Este valor es muy alto, por lo que nos confirma que wt es un buen predictor de mpg
+
+
+## Validación del modelo
+
+
+```{r}
+
+# vemos la significancia de los coeficientes
+summary(modelo_lm)
+
+```
+
+Podemos ver que el intercepto (37.2851, p < 2e - 16) es significativo, aunque si lo interpretamos directamente, es decir, mpg cuando wt = 0 no tiene mucho sentido en la práctica porque no existen autos con peso cero. El coeficiente de wt es muy significativo ya que nos muestra que por cada aumento de 1000 libras en peso, el rendimiento mpg disminuye en 5.34 millas por galón en promedio. El F-statistic nos indica que el modelo globalmente hablando es muy significativo.
+
+
+
+```{r}
+# linealidad
+plot(fitted(modelo_lm), resid(modelo_lm),
+     main="Residuos vs Valores predichos",
+     xlab="Valores predichos",
+     ylab="Residuos")
+abline(h=0, col="red", lwd=2)
+
+resettest(modelo_lm)
+```
+
+
+Para un modelo lineal válido, se busca que los residuos estén distribuidos aleatoriamente alrededor de 0 sin patrones claros. Este gráfico de residuos vs valores predichos muestra un poco de aleatoriedad, aunque sí se ve que están más cargados de un lado (centro y derecho) y hay algunas partes que parecen tener una tendencia o patrón. Esto nos muestra que la relación no es perfectamente lineal.
+
+
+
+El reset test nos muestra un estadístico = 5.1315, p = 0.0126 < 0.05
+
+
+En este caso, la hipótesis H0 es que el modelo cumple linealidad y está bien especificado, mientras que H1 es que el modelo está mal especificado y faltan términos no lineales o más variables
+
+
+Como el p-value es menor a 0.05, podemos rechazar H0 y decir qu ehay evidencia de que hay una mala especificación
+
+
+```{r}
+# media cero de los residuos
+t.test(resid(modelo_lm)) 
+
+```
+
+Para esta prueba, se obtiene lo siguiente:
+
+La hipótesis nula H0 es que la media de los residuos es igual a 0
+La H1 es que la media de los residuos es distinta de 0 
+
+
+Se obtuvo que 
+
+t ≈ 1.36e-16 (muy cercano a cero)
+
+df = 31 (grados de libertad)
+
+p-value = 1
+
+Media estimada ≈ 7.19e-17 casi cero
+
+Intervalo de confianza 95%: (-1.08, 1.08), que contiene al 0.
+
+
+
+Como el p-value = 1, no se rechaza H0. Podemos ver que la media de los residuos es estadísticamente igual a 0. Con estos resultados, el modelo no presenta sesgo sistemático, ya que en promedio, los errores se compensan y no tienden ni a sobrestimar ni subestimar el rendimiento
+
+
+
+```{r}
+
+# distribución normal de los residuos
+shapiro.test(resid(modelo_lm))   
+
+
+# gráficas adicionales
+qqnorm(resid(modelo_lm)); qqline(resid(modelo_lm), col="red")
+hist(resid(modelo_lm), main="Histograma de residuos", col="lightblue")
+
+
+```
+
+Para esto, obtuvimos los siguientes resultados
+
+Estadístico W = 0.9451, p-value = 0.1044
+
+Tenemos la hipótesis H0 que nos indica que los residuos siguen una distribución normal, mientras que en la H1 los residuos no siguen una distribución normal. Como p > 0.05, no se rechaza H0, por lo que no hay evidencia estadística de que los residuos se desvíen de la normalidad
+
+En el QQ plot, la mayoría de los puntos siguen bastante bien la línea roja, aunque hay ligeras desviaciones en los extremos, y el histograma muestra algo parecido a una campana, no es perfecto pero sí es razonablemente simétrico
+
+
+
+```{r}
+# homocedasticidad (varianza constante)
+bptest(modelo_lm)   # test de Breusch-Pagan
+bptest(modelo_lm, varformula = ~ X + I(X^2), data=mtcars) # test de White
+
+# gráfica residuos vs valores ajustados
+plot(fitted(modelo_lm), resid(modelo_lm), main="Homocedasticidad")
+abline(h=0, col="red", lwd=2)
+
+
+```
+
+
+Se obtuvo que
+
+BP = 0.0404, p-value = 0.8406
+
+
+Para este caso, nuestra H0 es que hay una varianza constante (homocedasticidad). H1 es que la varianza no es constante, es decir, hay heterocedasticidad
+
+
+Como p > 0.05, entonces no hay suficiente evidencia de heterocedasticidad y no se rechaza H0
+
+
+
+Para el test de white se obtuvo
+
+BP = 1.3663, p-value = 0.505
+
+Y se llega a la misma conclusión en donde no se rechaza H0
+
+
+En el gráfico, los puntos se dispersan alrededor de 0 sin un patrón de "embudo" claro, y no hay un patrón sistemático fuerte. Todo esto nos indica que el modelo cumple con el supuesto de homocedasticidad: la varianza de los errores es aproximadamente constante en todo el rango de valores predichos, esto significa que las predicciones son estables y los errores no dependen sistemáticamente del nivel de mpg predicho.
+
+
+```{r}
+# independencia 
+dwtest(modelo_lm)   # Durbin-Watson
+
+# gráfica residuos
+plot(resid(modelo_lm), type="o", main="Independencia de residuos")
+abline(h=0, col="red", lwd=2)
+```
+
+En el test de Durbin-Watson se obtuvo DW = 1.2517. Tenemos la hipótesis nula H0 que establece que no hay autocorrelación en los residuos, mientras que H1 establece que sí existe autocorrelación positiva en los residuos
+
+
+Como el valor p es igual a 0.0102, entonces se rechaza H0. Esto nos indica que hay evidencia de autocorrelación positiva en los residuos.
+
+La gráfica muestra que los residuos tienen cierta tendencia a agruparse en secuencias por encima o por debajo de 0, lo cual nos confirma lo detectado por el test.
+
+
+Estos resultados nos indican que el modelo no cumple con la independencia de los residuos. Esto significa que los errores están correlacionados, ya que cuando un auto tiene un error positivo en mpg, es más probable que el siguiente tambbién lo tenga. Esto implica que el modelo lineal simple con solo wt no captura todo lo que afecta a mpg, por lo que conviene incluir más variables o considerar algún modelo más complejo para mejorar el ajuste. 
+
+
+## Conclusiones
+
+En conclusión, el modelo de regresión lineal simple usando mpg y wt es estadísticamente significativo y explicó aproximadamente el 75% de la variabilidad del rendimiento de combustiple mpg en función del peso del automóvil. El coeficiente estimado para wt fue de -5.34, lo que significa que en promedio, por cada 1000 libras adicionales de peso, el rendimiento disminuye en 5.34 millas por galón. 
+
+
+Al validar los distintos supuestos del modelo se encontró que
+
+- En la significancia de los coeficientes, tanto el intercepto como la pendiente son altamente singificativos
+
+- La media cero de los residuos nos muestra que los errores tienen media casi igual a 0, lo cual nos indica que no hay algún sesgo sistemático
+
+- Con respecto a la normalidad de los residuos, el test de Shapiro-Wilk y el QQ plot nos muestran que los residuos se ajustan razonablemente bien a una distribucuón normal
+
+- Con respecto a la homocedasticidad, los tests de Breusch-Pagan y White nos indican que los residuos presentan varianza constante. 
+
+- Respecto a la linealidad, el test RESET sugiere que la relación no es perfectamente lineal y que el uso de más variables o de términos no lineales pueden ayudar a mejorar el modelo
+
+- La independencia de los residuos nos detectó una autocorrelación positiva, lo cual implica que los errores no son completamente independientes. 
+
+
+Para resumir, el modelo lineal simple con wt es una muy buena primera aproximación para explicar el consumo de combustible, pero tiene algunas limitaciones en la linealidad e independencia de los residuos. Es por ello, que para mejorar el ajuste y cumplir los supuestos, recomendaría incluir más variables predictoras y/o probar modelos no lineales

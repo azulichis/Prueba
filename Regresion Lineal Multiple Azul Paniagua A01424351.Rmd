@@ -1,0 +1,214 @@
+---
+title: "Regresion Lineal Multiple"
+author: "Azul Fernanda Paniagua Bucio"
+date: "2025-09-25"
+output: html_document
+---
+
+# Análisis exploratorio
+
+```{r}
+
+library(readr)
+
+datos <- read_csv("datosRes-1.csv")
+
+# Checamos los registros y la estructura de los datos
+head(datos)
+str(datos)
+summary(datos)
+
+
+```
+
+Esto nos ayuda a conocer un poco más nuestros datos y su estructura. Por ejemplo, podemos ver que hay 5 variables: Resistencia, Longitud, Altura matriz, Altura poste y Altura amarre. 
+
+
+
+```{r}
+
+# Renombramos las variables para que sea más fácil manejarlas
+
+names(datos)[names(datos) == "Resistencia"] <- "Y"
+names(datos)[names(datos) == "Longitud"] <- "longitud"
+names(datos)[names(datos) == "Altura matriz"] <- "altura_matriz"
+names(datos)[names(datos) == "Altura poste"] <- "altura_poste"
+names(datos)[names(datos) == "Altura amarre"] <- "altura_amarre"
+
+# Verificamos el cambio
+nombres <- names(datos)
+nombres
+```
+
+```{r}
+# Matriz de correlación con los datos numéricos
+num_vars <- datos[sapply(datos, is.numeric)]
+cor_mat <- cor(num_vars, use = "pairwise.complete.obs")
+round(cor_mat, 3)
+
+
+```
+
+Esto nos dice que la variable resistencia (y) tiene una relación muy fuerte y positiva con la longitud, por lo que a mayor longitud, mayor es la resistencia al desprendimiento. Su relación con altura_poste también es alta y positiva, aunque menos que con longitud. Su relación con la variable altura_amarre es moderadamente fuerte y positiva. Mientras que altura_matriz es la relación más débil
+
+Esto también nos indica que puede haber multicolinealidad entre altura_poste y longitud debido a que tienen una alta correlación, y no queremos ser redundantes en los datos. 
+
+
+```{r}
+
+
+# Hacemos los pares de dispersión 
+pairs(num_vars, gap = 0.5, pch = 19, cex = 0.6,
+      main = "Matriz de dispersión - variables numéricas")
+
+```
+
+Entre Y y longitud hay una relación lineal positiva muy fuerte, ya que se puede ver un patrón muy claro: a medida que la longitud aumenta, también lo hace la resistencia
+
+Las variables altura_matriz, altura_poste y altura_amarre no muestras correlación fuerte con y ni con longitud ya que no se ve un patrón. 
+
+
+
+```{r}
+
+# Los gráficos individuales histogramas y boxplots
+par(mfrow = c(ceiling(ncol(num_vars)/2),2))
+for (v in names(num_vars)) {
+  hist(num_vars[[v]], main = paste("Histograma:", v), xlab = v)
+  boxplot(num_vars[[v]], main = paste("Boxplot:", v), ylab = v)
+}
+par(mfrow = c(1,1))
+
+
+```
+
+Podemos ver que la variable de resistencia, es decir, nuestra Y, tiene un valor atípico, mientras que la mayoría de los datos se encuentran concentrados en el lado izquierdo, es decir, el bigote derecho es más largo. De las demás variables, tanto altura_poste como altura_amarre tienen un valor atípico que parecen estar en el mismo lugar, probablemente se trate del mismo dato. El histograma que parece tener más normalidad y simetría es el de altura_matriz, y lo mismo se puede ver en el Boxplot porque los bigotes se ven del mismo tamaño y la media y mediana se ven centradas. Todas las demás variables parecen tener un sesgo a la derecha, es decir, la cola derecha es más larga. 
+
+
+# Mínimos cuadrados
+
+```{r}
+# Mínimos cuadrados
+# Variable dependiente
+Y <- num_vars$Y
+
+# Variables independientes
+X <- as.matrix(num_vars[, c("longitud", "altura_matriz", "altura_poste", "altura_amarre")])
+
+X_matrix <- cbind(1, X)
+
+# Estimación por mínimos cuadrados
+beta <- solve(t(X_matrix) %*% X_matrix) %*% t(X_matrix) %*% Y
+beta
+
+
+```
+
+Se obtuvo que Y = 1.07 + 2.48 * longitud + 0.00855 * altura_matriz + 0.6223 * altura_poste + 2.2939 * altura_amarre 
+
+# Regresión lineal múltiple en R 
+
+
+```{r}
+
+# Modelo directo con lm
+
+modelo_full <- lm(Y ~ longitud + altura_matriz + altura_poste + altura_amarre, data = num_vars)
+coef(modelo_full)
+
+
+```
+
+Podemos observar que ambos modelos dieron el mismo resultado
+
+
+```{r}
+# 3D 
+# Probaremos la visualización si solo se usaran dos variables independientes, como por ejemplo longitud y altura_poste, que son aquellos que tuvieron un coeficiente más alto
+
+library("plot3D")
+scatter3D(num_vars$longitud, num_vars$altura_poste, num_vars$Y,col="blue", cex=0.9, pch=19,xlab="Longitud", ylab="Altura poste", zlab="Y",phi=0, theta=20)
+```
+
+
+Podemos ver que hay un patrón aproximadamente lineal que se está siguiendo
+
+
+# Evaluación del modelo
+
+```{r}
+modelo_full <- lm(Y ~ longitud + altura_matriz + altura_poste + altura_amarre, data = num_vars)
+
+# Colinealidad
+library(car)
+coli <- vif(modelo_full)
+coli
+
+```
+
+
+En este modelo, todas las variables predictoras tienen un VIF menor a 5, por lo cual, no existe algún problema de colinealidad
+
+```{r}
+# summary del modelo
+summary(modelo_full)
+
+```
+Podemos ver que la longitud es menor a 0.001, por lo cual es muy significativo y es el principal predictor. Por cada unidad extra en longitud, se aumenta 2.48 unidades en la resistencia en promedio. altura_matriz tiene un valor p de 0.0017, el cual tiene un pequeño efecto positivo, pero es importante. altura_poste tiene una p=0.45181, y no es significativo ya que no tiene asteriscos en los resultados. altura_amarre tiene un p=0.006 el cual también influye en Y con un efecto un poco más grande que altura_matriz. El intercept tampoco tiene asteriscos, por lo que no es significativo.
+
+La multiple R2 es igual a 0.9899, por lo cual el modelo explica el 98.99% de la variabilidad de Y. La R2 ajustada es de 0.9879, el cual está ajustado por número de variables, y sigue siento muy alto con 0.9879, por lo que es muy bueno.
+
+F-statistic nos dio 490.6 con una p < 2.2e-16 por lo que el modelo es altamente significativo y al menos una variable independiente está relacionada con Y
+
+Los residuos están distribuidos en torno a 0 y no hay evidencia de sesgo fuerte en los residuos.
+
+
+
+# Validación del modelo
+
+
+```{r}
+
+
+# Normalidad de los residuos
+shapiro.test(resid(modelo_full))  # Prueba formal
+qqnorm(resid(modelo_full)); qqline(resid(modelo_full), col = "red") 
+
+
+```
+
+
+El valor p es muy alto sinedo de 0.98639, lo cual sugiere normalidad, lo cual se confirma con el valor p, ya que es mayor a 0.05, por lo que no se rechaza la normalidad.
+
+
+```{r}
+
+# Media cero
+mean(resid(modelo_full))
+```
+
+La media de los residuos es casi 0, lo que indica que el modelo no tiene sesgo constante y está bien ajustado en ese aspecto
+
+```{r}
+
+# Homocedasticidad 
+plot(fitted(modelo_full), resid(modelo_full),xlab = "Valores ajust", ylab = "Residuos",main = "Residuos vs Valores ajust")
+abline(h=0, col="red")
+
+```
+
+Podemos ver que los puntos están distribuidos aleatoriamente, aunque sí se ven cargados del lado izquierdo.
+
+
+```{r}
+# Independencia
+durbinWatsonTest(modelo_full)
+
+```
+
+Esto significa que los residuos no muestran autocorrelación significativa debido a que el valor p es 0.222, por lo que no hay evidencia estadística suficiente para rechazar la independencia de residuos
+
+
+# conclusiones
+
+En conclusión, el modelo de regresión lineal Múltiple permitió identificar qué factores influyen más en la resistencia al desprendimiento. La variable más determinante es la longitud debido a que mostró la correlación más alta y un efecto muy marcado sobre la resistencia. Se detectó una posible multicolinealidad entre la longitud y altura del poste, lo cual podría afectar la estabilidad de los coeficientes del modelo. Este modelo nos proporciona una guía práctica para priorizar aquellos elementos que más contribuyen a la resistencia al desprendimiento. 

@@ -1,0 +1,358 @@
+---
+title: "Normalidad Univariada. Transformaciones para normalidad"
+author: "Azul Paniagua"
+date: "2025-09-24"
+output: html_document
+---
+
+Para comenzar con esta actividad, primero tenemos que importar las librerías necesarias
+
+```{r}
+
+# Importamos librerías necesarias
+
+library(MASS)       
+library(car)        
+library(e1071)      
+library(lmtest)     
+library(nortest)    
+library(moments)  
+library(ggplot2)
+
+```
+
+Cargamos los datos de cars
+
+```{r}
+# cargamos los datos
+data(cars)
+speed <- cars$speed
+dist  <- cars$dist
+
+```
+
+
+Creamos una función que nos ayudará a sacar varios estadísticos en las distintas pruebas que haremos
+
+```{r}
+estadistica <- function(x, name=NULL) {
+  s <- c(Min=min(x),
+         Q1=quantile(x,0.25),
+         Median=median(x),
+         Mean=mean(x),
+         Q3=quantile(x,0.75),
+         Max=max(x),
+         SD=sd(x),
+         Skewness=e1071::skewness(x,type=2),
+         Kurtosis=e1071::kurtosis(x,type=2))
+  if (!is.null(name)) {
+    cat("\nResultados para:", name, "\n")
+  }
+  print(round(s,4))
+  cat("Shapiro-Wilk p-value:", round(shapiro.test(x)$p.value,5), "\n")
+  return(invisible(s))
+}
+
+```
+
+
+Hacemos los Box-Cox exacto y aproximado
+
+
+```{r}
+
+# Modelo lineal original
+lm_orig <- lm(dist ~ speed,data=cars)
+print(lm_orig)
+
+# Box-Cox exacto (máxima verosimilitud)
+bc <- boxcox(lm_orig,plotit=FALSE, lambda=seq(-2,2, by=0.01))
+lambda_boxcox_exacto <- bc$x[which.max(bc$y)]
+cat("Lambda Box-Cox exacto =", round(lambda_boxcox_exacto,4), "\n")
+
+# Box-Cox aproximado (usando car::powerTransform)
+pt_y <- powerTransform(cars$dist ~ 1, family="bcPower")  
+lambda_boxcox_aprox <- as.numeric(pt_y$lambda)
+cat("Lambda Box-Cox aproximado =", round(lambda_boxcox_aprox, 4), "\n\n")
+
+# Aplica ambas transformaciones a la variable dist ----------------------------
+dist_bc_exacto <- bcPower(cars$dist, lambda_boxcox_exacto)   
+dist_bc_aprox <- bcPower(cars$dist, lambda_boxcox_aprox)       
+
+
+```
+
+
+Podemos ver que la regresión lineal obtenida fue de dist = -17.579 + 3.932*x. Esto nos indica que entre más velocidad, hay más distancia. Cuando la velocidad es 0, la distancia sería negativa, lo cual no tiene sentido en la vida real, pero es normal que los modelos no se ajusten perfectamente a la realidad. Por cada incremento de una unidad en la velocidad, la distancia de frenado aumenta en promedio 3.93 unidades
+
+El Box-Cox exacto tiene una lambda = 0.43. Esto significa que la transformación óptima de la variable dependiente dist no es puramente lineal, sino algo parecido o cercano a una raíz cuadrada ya que un lambda igual a 0.5 sería una raíz cuadrada perfecta. Este valor entre 0 y 1 nos indica que al transformar los datos se reduce la asimetría y la heterocedasticidad. 
+
+El Box-Cox aproximado tuvo un lambda de 0.4951, lo cual es aún más cercano a 0.5, por lo que podría usarse una raíz cuadrada.
+
+Vemos que ambos resultados son demasiado parecidos, por lo que la raíz cuadrada podría ser una buena transformación.
+
+
+```{r}
+# ahora analizaremos la normalidad de ambas transformaciones, usaremos las funciones que definimos al inicio
+
+cat("Estadísticas originales de dist ")
+estadistica(dist, "dist (original)")
+print("")
+
+cat("BoxCox (exacto)")
+estadistica(dist_bc_exacto, paste0("dist BoxCox_model (lambda=", round(lambda_boxcox_exacto,4),")"))
+print("")
+
+cat("BoxCox (aprox)")
+estadistica(dist_bc_aprox, paste0("dist BoxCox_Y (lambda=", round(lambda_boxcox_aprox,4),")"))
+print("")
+
+
+```
+
+La variable original dist tiene una asimetría positiva moderada y tiene una cola a la derecha, su curtosis de 0.4 nos indica una ligera leptocurtosis. Al hacer la prueba de Shapiro-Wilk, nuestro p value es de 0.0391, por lo cual se rechaza la normalidad.
+
+
+Con la transformación Box-Cox exacto, se obtiene un sesgo de -0.17 que hace que casi sea simétrica, pero tiene una ligera asimetría negativa. La curtosis es muy cercana a 0, lo cual nos dice que se parece mucho a una distribución normal. La prueba Shapiro-Wilk con un valor p de 0.9805 nos indica que no se rechaza la normalidad, por lo que esta transformación corrige muy bien los problemas de asimetría y colas
+
+
+La transformación Box-Cox aproximado nos da un sesgo de -0.03, lo cual es casi nula, así que casi se obtiene algo muy cercano a una simetría. La curtosis también es muy cercana a 0 con un valor de -0.09, así que se parece mucho a una normal. Shapiro-Wilk nos dio un valor p de 0.99398, lo cual es aún mayo que en el caso anterior, por lo que hay más evidencia para decir que hay normalidad.
+
+
+```{r}
+# gráficas
+
+par(mfrow=c(3,2))
+hist(dist, freq=FALSE,main="Dist original - hist + dens", xlab="dist", col="lightgray")
+lines(density(dist))
+qqnorm(dist); qqline(dist, col="red")
+
+hist(dist_bc_exacto, freq=FALSE, main=paste0("BoxCox exacto lambda=",round(lambda_boxcox_exacto,3)), col="lightgray")
+lines(density(dist_bc_exacto))
+qqnorm(dist_bc_exacto); qqline(dist_bc_exacto, col="red")
+
+hist(dist_bc_aprox, freq=FALSE, main=paste0("BoxCox aprox lambda=",round(lambda_boxcox_aprox,3)), col="lightgray")
+lines(density(dist_bc_aprox))
+qqnorm(dist_bc_aprox); qqline(dist_bc_aprox, col="red")
+par(mfrow=c(1,1))
+
+```
+
+
+Lo mismo explicado anteriormente se ve reflejado en estas gráficas, ya que los datos originales están más sesgados y no se ve simétrico el histograma, y al ver el QQPlot, vemos que los datos en los extremos no siguen la linea muy bien como las transformaciones Box-Cox lo hacen.
+
+```{r}
+ # detectamos outliers en la base de datos original con un boxplot
+
+
+par(mfrow=c(1,2))
+boxplot(dist, main="Boxplot Dist", col="lightgreen")
+
+
+
+```
+Además, podemos ver que en los datos originales se encontraba un dato atípico o un outlier, el cual es un valor muy alto. Pero al ver los resultados de sesgo, curtosis y prueba de normalidad de las transformaciones, se decidió no eliminar este outlier.
+
+
+A continuación, buscaremos la lambda con Yeo-Johnson, y para ello haremos las funciones necesarias
+
+```{r}
+# Buscamos lambda con Yeo-Johnson
+
+# Yeo-Johnson transformación 
+yeojohnson_transformacion <- function(y, lambda) {
+  out <- numeric(length(y))
+  pos <- which(y>=0)
+  neg <- which(y<0)
+  if (length(pos)>0) {
+    if (abs(lambda) < 1e-8) out[pos] <- log(y[pos]+1)
+    else out[pos] <- ((y[pos]+1)^lambda-1)/lambda
+  }
+  if (length(neg)>0) {
+    if (abs(lambda-2) < 1e-8) {
+      out[neg] <- -log(-y[neg]+1)
+    } else {
+      out[neg] <- -((-y[neg]+1)^(2-lambda)-1)/(2-lambda)
+    }
+  }
+  return(out)
+}
+
+# inversa
+yeojohnson_inversa <- function(yt, lambda) {
+  out <- numeric(length(yt))
+  for (i in seq_along(yt)) {
+    val <- yt[i]
+    if (abs(lambda) < 1e-8) {
+      y_pos <- exp(val)-1
+    } else {
+      tmp <- lambda*val+1
+      if (tmp > 0) y_pos <- tmp^(1/lambda)-1 else y_pos <- NA
+    }
+    if (abs(lambda-2)< 1e-8) {
+      y_neg <- 1-exp(-val)
+    } else {
+      tmp2 <- 1-(2-lambda)*val
+      if (tmp2 > 0) y_neg <- 1-tmp2^(1/(2-lambda)) else y_neg <- NA
+    }
+    if (!is.na(y_pos) && y_pos >= 0) out[i] <- y_pos
+    else if (!is.na(y_neg) && y_neg<0) out[i] <- y_neg
+    else {
+      if (!is.na(y_pos)) out[i] <- y_pos else out[i] <- y_neg
+    }
+  }
+  return(out)
+}
+
+
+```
+
+```{r}
+
+# Sacamos lambda con Yeo-Johnson 
+lgrid <- seq(-2, 2, by=0.01)
+sh_pvals_yj <- sapply(lgrid, function(l) {
+  yt <- yeojohnson_transformacion(dist, l)
+  sh <- shapiro.test(yt)$p.value
+  return(sh)
+})
+mejor_idx <- which.max(sh_pvals_yj)
+lambda_yj_mejor <- lgrid[mejor_idx]
+cat("Lambda Yeo-Johnson =", round(lambda_yj_mejor,4),
+    " con Shapiro p =", round(sh_pvals_yj[mejor_idx],6), "\n\n")
+# Aplicamos Yeo-Johnson con lambda óptimo
+dist_yj_mejor <- yeojohnson_transformacion(dist, lambda_yj_mejor)
+estadistica(dist_yj_mejor, paste0("dist YeoJohnson (lambda=",round(lambda_yj_mejor,4),")"))
+
+```
+
+
+Se obtuvo un lambda de 0.48, con un valor p de Shapiro-Wilk de 0.9939. Este valor es muy cercano al obtenido con el Box-Cox aproximado. Una de las ventajas de Yeo-Johnson es que funciona aunque haya valores negativos, pero en este caso no tenemos. 
+
+En el sesgo se obtuvo -0.012, lo que nos muestra una simetría muy cercana a la perfecta. La curtosis es de -0.13, lo que hace que tenga colas muy parecidas a una distribución normal. La Shapiro-Wilk nos da un valor p de 0.994, lo cual es mayor que el mejor caso de Box-Cox, así que la hipótesis de normalidad no se rechaza
+
+Es por esto que se seleccionará Yeo-Johnson como la mejor transformación para este caso
+
+
+```{r}
+
+# Mejores resultados
+mejor_transform <- "Yeo-Johnson"
+mejor_lambda <- 0.48  
+
+# Aplicamos Yeo-Johnson
+y_trans <- yeojohnson_transformacion(dist, mejor_lambda)
+
+# Definimos la función inversa
+inverse_fun <- function(y, lambda) {
+  yeojohnson_inversa(y, lambda)
+}
+
+# Obtenemos nuestro modelo y hacemos un summary
+lm_best <- lm(y_trans ~ speed)
+summary_best <- summary(lm_best)
+print(summary_best)
+
+
+
+```
+
+El modelo estimado es ytrans = 1.082 + 0.589*speed donde ytrans es la variable dist transformada después de Yeo-Johnson
+
+Se obtiene un intercept de 1.08 (nos indica que cuanto la velocidad es 0, la distancia es de 1.08, lo cual no es posible en la vida real pero es más razonable que lo que antes se tenía) y una pendiente de 0.589 que nos indica que la relación entre velocidad y distancia de frenado es positiva y fuerte. Cada aumento de una unidad en speed causa un incremento promedio de 0.589 unidades en la escala de Yeo-Johnson de la distancia
+
+Al checar la R cuadrada, se obtiene 0.7096, lo cual nos dice que el modelo explica alrededor del 71% de la variabilidad en la variable transfromada y es un valor muy bueno. 
+
+Esta transformación muestra que no solo se normalizó la variable respuesta, sino que también se obtuvo un modelo lineal con un muy buen ajuste.
+
+
+```{r}
+# Graficamos los datos transformados vs speed con recta ajustada
+plot(speed, y_trans, pch=19, 
+     main=paste0("Transf: ",mejor_transform,", lambda=",round(mejor_lambda,4)),
+     xlab="speed", ylab=paste0("dist (",mejor_transform,")"))
+abline(lm_best, col="blue", lwd=2)
+# Para tener la ecuación en la gráfica
+coeffs <- coef(lm_best)
+eqn_text <- bquote( .(format(coeffs[1],digits=4)) ~ + ~ .(format(coeffs[2],digits=4)) %*% x )
+legend("topleft", legend = as.expression(eqn_text), bty="n")
+
+```
+
+
+Al graficar los datos transformados vs speed con la recta ajustada podemos ver que sí sigue muy bien la tendencia. A pesar de que no todos los puntos caen en la recta, se puede ver que sí hacen sentido con lo predicho. Probablemente agregar más variables ayuden a mejorarlo
+
+
+
+```{r}
+# Test de homocedasticidad con Breusch-Pagan
+bp <- bptest(lm_best)
+cat("homocedasticidad p-value:", round(bp$p.value,6), "\n")
+
+```
+
+Este valor p es muy alto, lo que significa que no se rechaza la hipótesis nula de varianza constante, lo que hace que los residuos presenten homocedasticidad
+
+```{r}
+# Test de independencia o correlación de Durbin-Watson
+dw <- try(dwtest(lm_best), silent=TRUE)
+cat("Durbin-Watson p-value:", round(dw$p.value,6), "estadistico:", round(dw$statistic,4), "\n")
+
+```
+
+Este test de independencia de residuos nos muestra un valor muy cercano a 2, con un valor p de 0.3614, lo que significa que no hay evidencia de autocorrelación en los errores, lo cual significa que los residuos son independientes y esto hace que se refuerce la validez del modelo
+
+```{r}
+
+
+# Normalidad de residuos
+resid_mejor <- residuals(lm_best)
+sh_resid <- shapiro.test(resid_mejor)
+cat("Shapiro residuales p-value:", round(sh_resid$p.value,6))
+
+```
+
+La prueba de normalidad de residuos nos da un valor p de 0.3122, por lo que no se rechaza la normalidad. Aunque este valor no es tan alto como en las transformaciones de la variable respuesta, este siegue siendo un resultado muy aceptable, lo que nos dice que los residuos son aproximadamente nromales.
+
+
+```{r}
+
+
+# Gráficos de diagnóstico
+par(mfrow=c(2,2))
+plot(lm_best)
+par(mfrow=c(1,1))
+
+
+```
+
+
+Esto nos muestra que los residuos están distribuidos de manera bastante uniforme alrededor de cero y de forma aleatoria y sin ningún patrón claro, por lo que no hay evidencia de no linealidad ni heterocedasticidad. 
+
+En la gráfica de QQ residuals, los residuos se alinean bastante bien con la diagonal y son aproximadamente normales.
+
+
+La scale-location nos muestra que no se aprecia un aumento sistemático de varianza, lo que hace que la homocedasticidad sea aceptable
+
+El residuals vs leverage muestra que un par de puntos tienen leverage mayor pero ninguno es bastante extremo
+
+
+```{r}
+
+
+# Despejamos la distancia original a partir del modelo y graficamos
+nuevo_speed <- seq(min(speed), max(speed), length.out = 200)
+pred_trans <- predict(lm_best, newdata = data.frame(speed = nuevo_speed))
+pred_original_escala <- inverse_fun(pred_trans, mejor_lambda)
+
+
+# Graficamos los datos originales de dist y la curva invertida, es decir, el modelo en escala original
+plot(speed, dist, pch=19, main=paste0("Dist original vs speed y modelo (",mejor_transform,")"),xlab="speed", ylab="dist")
+lines(nuevo_speed, pred_original_escala, col="red", lwd=2)
+legend("topleft", legend=c("Datos originales","Modelo invertido"), col=c("black","red"), lty=c(NA,1), pch=c(19,NA))
+
+
+```
+
+Vemos que incluso con el modelo invertido y los datos originales también siguen la misma tendencia entre ellos mismos, por lo que es un buen modelo
+

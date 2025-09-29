@@ -1,0 +1,94 @@
+---
+title: "Matrices y Estadistica"
+author: "Azul Fernanda Paniagua Bucio"
+date: "2025-09-26"
+output: html_document
+---
+
+# Cargamos los datos
+
+```{r}
+df <- read.csv("menu.csv")
+
+```
+
+# Seleccionamos variables
+
+```{r}
+
+variables <- df[, c("Calories", "Protein", "Carbohydrates", "Sugars")]
+```
+
+Podemos ver que únicamente se seleccionaron las variables Calories, Protein, Carbohydrates y Sugars
+
+# Vector de medias 
+
+```{r}
+
+medias <- colMeans(variables, na.rm = TRUE)
+print(medias)
+
+```
+
+Esto nos dice que en promedio, los productos del menú de McDonald's analizados tienen alrededor de 368 calorías, 13 gramos de proteína, 47.35 gramos de carbohidratos y 29.42 gramos de azúcares
+
+# Matriz de varianzas y covarianzas
+
+```{r}
+
+matriz_cov <- cov(variables, use = "complete.obs")
+print(matriz_cov)
+
+```
+
+Esto nos dice los productos varían demasiado en su contenido calórico, debido a que obtuvo un valor de 57729.6. Las proteínas tienen una dispersión mucho más pequeña en comparación con las calorías con 130.6. Los carbohidratos tienen una variabilidad moderada con 798.2. Los azúcares tienen una dispersión considerable, parecida a la de los carbohidratos con 822.5
+
+
+# Matriz de correlación
+
+```{r}
+matriz_cor <- cor(variables, use = "complete.obs")
+print(matriz_cor)
+```
+
+En esta matriz de correlación podemos observar que las calorías y las proteínas tienen una correlación fuerte y positiva, esto puede explicar que los productos con más calorías tienden a tener más proteína. 
+
+
+Las calorías y los carbohidratos también tienen una correlación fuerte y positiva, por lo que los carbohidratos aportan mucho al contenido calórico. 
+
+
+La proteína y los carbohidratos tienen una correlación baja positiva con 0.35, ya que algunos productos combinan ambos pero no es una relación muy fuerte.
+
+
+La proteína y los azúcares tienen una correlación débil negativa con -0.18 ya que los productos altos en proteína suelen tener un poco menos de azúcar, como por ejemplo la carne vs el refresco
+
+
+Los cabohidratos y los azúcares tienen una correlación fuerte positiva con 0.76 y tiene sentido porque los azúcares son parte de los carbohidratos, así que cuando suben los carbohidratos, también suben los azúcares.
+
+
+
+# Valores y vectores propios a partir de la matriz de covarianzas
+
+```{r}
+eigen_cov <- eigen(matriz_cov)
+print("Valores propios:")
+print(eigen_cov$values)
+print("Vectores propios:")
+print(eigen_cov$vectors)
+```
+
+Cada uno de estos valores propios representa la varianza explicada por una combinación lineal de las variables originales, si sumamos todos los valores propios, se obtiene la varianza total del sistema. El valor propio de 58359 nos muestra la mayoría de la variabilidad, los demás valores son muy pequeños comparados con este, lo cual nos indica que casi toda la variación de los datos está concentrada en un solo componente principal.
+
+
+# Valores y vectores propios a partir de la matriz de correlación
+
+```{r}
+eigen_cor <- eigen(matriz_cor)
+print("Valores propios:")
+print(eigen_cor$values)
+print("Vectores propios:")
+print(eigen_cor$vectors)
+```
+
+Como en este caso nos basamos en la matriz de correlación, la suma de los valores propios es igual al número de variables, es decir, en este caso 4. Si queremos interpretarlos en términos de varianza explicada se saca dividiendo el valor propio entre 4 y se multiplica por 100%. Se obtiene que el primer componente principal explica el 62.1%, el segundo explica el 34.3%, el tercero explica el 3% y el cuarto explica el 0.6%. Esto nos muestra que los primeros dos componentes explican la mayor parte de la variabilidad total con 96.4%
+

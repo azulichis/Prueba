@@ -1,0 +1,402 @@
+---
+title: "Normalidad univariada"
+author: "Azul Paniagua"
+date: "2025-09-23"
+output: html_document
+---
+
+# Sesgo y curtosis en la Normalidad y fuera de ella
+
+## En la normalidad
+
+```{r}
+# Distribución normal teórica
+
+Pob_normal = dnorm(-400:400, 0, 100)
+plot(-400:400, Pob_normal, type="l", main = "Distribución Normal media=0, sigma=100")
+```
+
+Podemos ver que es una distribución normal ya que su media es 0 y no tiene ningún sesgo, es simétrica. 
+
+
+
+
+```{r}
+# Generamos datos aleatorios normales
+
+set.seed(42)  
+x1 = rnorm(100, 0, 100)
+hist(x1, col=0, main = "Distribución empírica de Normal media=0, sigma=100", freq=FALSE)
+
+```
+
+
+Tenemos que esta distribución generada aleatoriamente también tiene una media igual a 0. 
+
+
+```{r pressure, echo=FALSE}
+# Calcular sesgo y curtosis
+library(moments)
+sg1 = skewness(x1)
+k1 = kurtosis(x1)
+
+cat("Sesgo Normal:", sg1, "\n")
+cat("Curtosis Normal:", k1, "\n")
+
+```
+
+El sesgo negativo nos indica una distribución que tiene una cola un poco más larga hacia la izquierda. Este no es un valor muy extremo, así que la distribución sigue siendo bastante cercana a la simétrica
+
+
+La curtosis es ligeramente mayor a 3, por lo que es leptocúrtica, lo que implica que la distribución tiene colas un poco más pesadas que la normal y que hay ligeramente más probabilidad de valores extremos o outliers o valores atípicos. 
+
+
+Esto nos muestra que los datos no se alejan mucho de la normalidad, y las pequeñas desviaciones nos muestran la variabilidad muestral
+
+
+```{r}
+# Analizamos la normalidad de los datos generados
+#   Prueba de normalidad Jarque-Bera
+jarque.test(x1)
+
+#   QQPlot
+qqnorm(x1, main = "QQ-Plot de datos Normales")
+qqline(x1, col = "red")
+
+```
+
+La prueba de Jarque-Bera nos ayuda con la prueba de hipótesis. La H0 nos dice que los datos provienen de una distribución normal, mientras que la H1 indica que los datos no son normales.
+
+En este caso, se obtuvo que el estadístico es de JB = 3.9604 y el valor p es de 0.138. Como el valor p es mayor que 0.05, no se rechaza H0. Esto significa que, según esta prueba, los datos no presentan la suficiente evidencia para decir que se alejan de la normalidad.
+
+
+En el QQPlot, los puntos siguen aproximadamente la recta roja, lo cual muestra que los datos se ajustan bien a una normal.Esto coincide con lo que nos dice la prueba.
+
+
+## Fuera de la normalidad
+
+```{r}
+
+
+# Distribución muy sesgada a la derecha (Exponencial)
+set.seed(42)
+x2 = rexp(150, rate=0.05) 
+
+hist(x2, col="lightgreen", freq=FALSE,
+     main="Distribución empírica Exponencial (muy sesgada derecha)")
+lines(density(x2), col="red", lwd=2)
+
+cat("Sesgo:", skewness(x2), "\n")
+cat("Curtosis:", kurtosis(x2), "\n")
+jarque.test(x2)
+qqnorm(x2, main="QQ-Plot Exponencial")
+qqline(x2, col="red", lwd=2)
+
+```
+
+
+El histograma muestra una distribución concentrada cerca de cero y una cola muy larga hacia la derecha. Esto es algo característica de la distribución exponencial ya que la mayoría de los valores son pequeños pero existen algunos muy grandes. 
+
+
+También tenemos un sesgo de 2.85, el cual indica una fuerte asimetría a la derecha, lo cual coincide con la forma del histograma. Tenemos también una curtosis de 12.63 que es mucho mayor que 3, por lo que la distirbución es leptocúrtica, con colas muy pesadas, esto implica que la probabilidad de tener valores extremos es mucho mayor que en una normal.
+
+
+La prueba de Jarque-Bera nos da JB = 782.23 y un valor p muy pequeño. Como el valor p es mucho menor que 0.05, se rechaza la hipótesis de normalidad. Esto confirma que los datos están muy lejos de una distribución normal.
+
+
+El QQPlot nos muestra que los puntos se separan bastante en la línea recta en la parte derecha. Esto nos demuestra la fuerte asimetría y las colas pesadas.
+
+
+
+```{r}
+
+# Distribución ligeramente sesgada a la derecha (Gamma)
+set.seed(42)
+x3 = rgamma(150, shape=9, scale=2)  
+hist(x3, col="lightyellow", freq=FALSE,
+     main="Distribución empírica Gamma (ligeramente sesgada derecha)")
+lines(density(x3), col="red", lwd=2)
+
+
+cat("Sesgo:", skewness(x3), "\n")
+cat("Curtosis:", kurtosis(x3), "\n")
+jarque.test(x3)
+qqnorm(x3, main="QQ-Plot Gamma ligera derecha")
+qqline(x3, col="red", lwd=2)
+
+```
+
+Para este caso, el histograma nos muestra una forma aproximadamente acampanada, pero no es perfectamente simétrica ya que hay una ligera inclinación hacia la derecha.
+
+
+El sesgo con valor de 0.47 nos muestra una asimetría leve a la derecha ya que es positivo y pequeño. Esto indica que la mayoría de los datos están agrupados alrededor de la media, pero con una cola un poco más larga hacia valores altos
+
+
+La curtosis de 2.52 es menor a 3, por lo que la distribución es platicúrtica, con colas más ligeras. Esto hace que haya menos probabilidad de valores extremos que en una normal
+
+
+La prueba de Jarque-Bera da JB = 7.02 y un valor p de 0.0299, por lo que se rechaza la hipótesis de normalidad (el valor p es menor a 0.05)
+
+El QQPlot tiene puntos que siguen la línea roja en la parte central, pero las colas tienen desviaciones (sobre todo en la derecha)
+
+
+
+```{r}
+
+# Distribución sesgada a la izquierda (Weibull)
+set.seed(42)
+x4 = -rweibull(150, shape=2, scale=50) 
+hist(x4, col="pink", freq=FALSE,
+     main="Distribución empírica Weibull (sesgada izquierda)")
+lines(density(x4), col="red", lwd=2)
+
+
+cat("Sesgo:", skewness(x4), "\n")
+cat("Curtosis:", kurtosis(x4), "\n")
+jarque.test(x4)
+qqnorm(x4, main="QQ-Plot Weibull izquierda")
+qqline(x4, col="red", lwd=2)
+
+```
+
+Hablando del histograma, la curva está sesgada a la izquierda, con una cola más larga hacia valores negativos. 
+
+
+El sesgo es negativo -1.33, lo cual nos indica una fuerte asimetría hacia la izquierda, como se observa en el histograma. 
+
+
+La curtosis es de 5.17, por lo que es más alta que 3, lo que nos muestra que hay colas pesadas y con mayor concentración alrededor de la media, por lo que es leptocúrtica
+
+
+La prueba de Jarque-Bera nos muestra un valor p muy pequeño, por lo que se rechaza la hipótesus nula de normalidad
+
+El QQPlot muestra claras desviaciones de la línea recta en los extremos, lo cual es algo que se ve  mucho en datos no normales y con sesgo
+
+
+## Conclusiones
+
+Con estas pruebas pudimos ver que el sesgo describe la asimetría de la distribución, es decir, los valores positivos indican colas más largas hacia la derecha (por ejemplo, Gamma), mientras que los valores negativos reflejan colas hacia la izquierda (por ejemplo, Weibull). Esto se observa directamente en los histogramas y en el QQPlot, donde los puntos se desvían de la línea de referencia en función de la dirección del sesgo. 
+
+La curtosis mide el grado de concentración y el peso de las colas respecto a la normal. Una curtosis mayor a tres es leptocúrtica e implica colas más pesadas y picos más marcados, lo cual hace que haya desviaciones visibles en los extremos del QQPlot. 
+
+La prueba de Jarque-Bera combina ambas medidas de sesgo y curtosis para evaluar formalmente la hipótesis de normalidad. Valores extremos de sesgo o curtosis nos hacen obtener un estadístico de JB alto y un valor p bajo, lo que hace que se rechace la normalidad
+
+
+# Probando normalidad en una base de datos
+
+```{r}
+# Cargamos los datos
+data(cars)
+attach(cars)
+
+# Librerías necesarias
+library(nortest)  
+library(e1071)     
+library(moments)   
+
+```
+
+
+## Pruebas de normalidad univariada
+
+```{r}
+# Variable speed
+cat("SPEED")
+print(shapiro.test(speed))
+print(ad.test(speed))
+print(lillie.test(speed))
+print(jarque.test(speed))
+
+## Variable dist
+cat("DIST")
+print(shapiro.test(dist))
+print(ad.test(dist))
+print(lillie.test(dist))
+print(jarque.test(dist))
+```
+
+Para la variable speed
+
+Con Shapiro-Wilk, se obtiene un valor p de 0.4576, por lo cual no se rechaza la normalidad. 
+Con Anderson-Darling, se obtiene un valor p de 0.6927, por lo cual no se rechaza la normalidad
+
+Con Lilliefors, se obtiene un valor p de 0.8068, por lo cual no se rechaza la normalidad
+
+Con Jarque-Bera, se obtiene un valor p de 0.6696, por lo cual no se rechaza la normalidad
+
+
+Es decir, todas las pruebas coinciden en que la variable speed sigue aproximadamente una distribución normal
+
+
+
+Para la variable dist
+
+
+Con Shapiro-Wilk, se obtiene un valor p de 0.0391, por lo cual sí se rechaza la normalidad. 
+
+Con Anderson-Darling, se obtiene un valor p de 0.05021, por lo cual se encuentra en el borde, pero no se rechaza la normalidad
+
+Con Lilliefors, se obtiene un valor p de 0.04335, por lo cual sí se rechaza la normalidad
+
+Con Jarque-Bera, se obtiene un valor p de 0.07315, por lo cual no se rechaza la normalidad, pero está cerca de 0.05
+
+
+Esto indica que muestra evidencia de no ser normal en la mayoría de pruebas. Sin embargo, tanto Jarque-Bera como Anderson-Darling se encuentran cerca del umbral, por lo que puede mostrar una asimetría ligera
+
+```{r}
+
+#   QQPlot para speed
+
+par(mfrow=c(1,2))
+qqnorm(speed, main="QQPlot Speed")
+qqline(speed, col="red", lwd=2)
+
+
+# Sesgo y curtosis para speed
+sg_speed = skewness(speed)
+k_speed  = kurtosis(speed)
+cat("Speed - Sesgo:", sg_speed, " Curtosis:", k_speed, "\n")
+
+
+
+```
+
+
+El gráfico QQ nos muestra que los puntos se alinean bastante bien con la recta roja, lo que nos indica que los datos se acercan bastante a la normalidad. Solo en las colas se observa una ligera desviación, pero no es muy extremo
+
+
+El sesgo es de -0.11, por lo que es muy cercano a 0, así que la distribución es simétrica. La curtosis de -0.67 nos muestra que es ligeramente platicúrtica, por lo que las colas son más ligeras que la normal. Así que en resumen, speed es bastante normal
+
+
+```{r}
+
+#   QQPlot para dist
+
+qqnorm(dist, main="QQPlot Dist")
+qqline(dist, col="red", lwd=2)
+
+
+# Sesgo y curtosis para dist
+sg_dist = skewness(dist)
+k_dist  = kurtosis(dist)
+cat("Dist  - Sesgo:", sg_dist, " Curtosis:", k_dist, "\n")
+
+
+```
+
+Para dist, se ve que la mayoría de los puntos siguen la línea roja, pero se ve que en las colas se desvía un poco.
+
+El sesgo es de 0.76, por lo que nos indica un sesgo positivo, es decir, con la cola hacia la derecha. La curtosis es de 0.12 que es muy cercana a 0, por lo que tiene colas similares a la normal. 
+
+En resumen, dist no es perfectamente normal, tiene una asimetría a la derecha pero no es extrema
+
+
+
+
+
+
+```{r}
+# Medidas de tendencia central
+
+mean_speed   = mean(speed)
+median_speed = median(speed)
+midrange_speed = (min(speed)+max(speed))/2
+
+cat("Speed - Media:", mean_speed,
+    " Mediana:", median_speed,
+    " Rango medio:", midrange_speed, "\n")
+
+mean_dist   = mean(dist)
+median_dist = median(dist)
+midrange_dist = (min(dist)+max(dist))/2
+
+cat("Dist  - Media:", mean_dist,
+    " Mediana:", median_dist,
+    " Rango medio:", midrange_dist, "\n")
+```
+
+Para speed
+
+Como la media y la mediana son casi iguales, significa que la distribución es simétrica, lo que coincide con lo que obtuve antes en el sesgo cercano a 0
+
+El rango medio también se encuentra muy cerca, lo cual refuerza la idea de que no hay asimetría marcada
+
+En conclusión, la velocidad speed es bastante equilibrada, y no tiene sesgos importantes
+
+
+Para dist
+
+La media es mayor que la mediana, lo que refleja un sesgo positivo. El rango medio de 61 es mucho mayor que la media y la mediana, lo que significa que los valores extremos están empujando la media hacia arriba
+
+En conclusión, la distancia está sesgada a la derecha, confirmando lo que se observó en el sesgo positivo y en el QQPlot 
+
+
+```{r}
+# Boxplots
+
+par(mfrow=c(1,2))
+boxplot(speed, main="Boxplot Speed", col="lightblue")
+```
+
+Para el boxplot de speed, la caja está bastante centrada, lo que nos indica simetría. Tampoco se muestran valores atípicos, ya que la distribución es casi normal
+
+
+```{r}
+# Boxplots
+
+par(mfrow=c(1,2))
+boxplot(dist, main="Boxplot Dist", col="lightgreen")
+```
+
+En el boxplot de dist, se observa que la caja está desplazada hacia abajo, con la mediana más cerca del cuartil inferior. Además, aquí sí aparece un outlier o valor atípico en los valores altos. 
+
+
+```{r}
+# Histogramas con densidad y curva normal
+
+par(mfrow=c(1,2))
+
+# Speed
+hist(speed, freq=FALSE, col="lightgray",
+     main="Histograma Speed con densidad y Normal")
+lines(density(speed), col="red", lwd=2)
+curve(dnorm(x, mean=mean(speed), sd=sd(speed)),
+      from=min(speed), to=max(speed), add=TRUE,
+      col="blue", lwd=2)
+
+```
+
+
+Para el histograma con densidad y curva normal de speed, podemos ver que las barras grises muestran la frecuencia relativa de los datos. La línea roja es la curva de densidad empírica y la línea azul es la curva normal teórica con la misma media y desviación estándar que speed. 
+
+Algunas de las observaciones son que la línea roja y la azul están bastante cerca. El ajuste es bueno en el centro, aunque la densidad empírica parece un poco más alta alrededor de la media y un poco más extendida en la cola derecha. Esto concuerda con lo visto en el QQPlot y el sesgo ya que speed está muy cercano a una normal con unas pequeñas diferencias en las colas
+
+
+```{r}
+# Histogramas con densidad y curva normal
+
+par(mfrow=c(1,2))
+
+
+# Dist
+hist(dist, freq=FALSE, col="lightgray",
+     main="Histograma Dist con densidad y Normal")
+lines(density(dist), col="red", lwd=2)
+curve(dnorm(x, mean=mean(dist), sd=sd(dist)),
+      from=min(dist), to=max(dist), add=TRUE,
+      col="blue", lwd=2)
+```
+
+Para el histograma de dist, también tenemos las barras grises y las líneas roja y azul que representan lo mismo que en el histograma de speed. 
+
+Al analizar este histograma de dist, observamos que la curva roja se despega más de la normal (la azul), lo cual confirma el sesgo positivo
+
+
+## Conclusión
+
+Para la variable speed, los puntos en el QQPlot siguen bastante bien la recta por lo que nos muestra una distribución cercana a la normal. El sesgo cercano a 0 nos muestra una distribución simétrica, la curtosis nos muestra colas un poco más ligeras que la normal, pero no es muy extremo. Las medidas de tendencia central nos casi iguales, lo cual también indica simetría. El boxplot no tiene asimetrías notorias y no tiene outliers importantes. Con respecto al histograma con densidad y curva normal, las curvas son muy similares. En conclusión, la variable se comporta de froma bastante normal, por lo que puede considerarse aproximadamente normal
+
+
+Para la variable dist, los puntos en el QQPlot muestran desviaciones claras en la parte superior, lo cual indica problemas en la cola derecha. El sesgo indica asimetría positiva, con una cola larga a la derecha. La curtosis es muy cercana a 0, por lo que las colas son similares a la normal. Las medidas de tendencia central indican una media mayor que la mediana, lo cual indica el sesgo positivo. El boxplor tiene un bigote superior más largo y tiene presencia de un valor atípico o outlier. El histograma muestra que la curva empírica se aparta de la normal, lo cual nos confirma asimetría. En conclusión, para dist, la variable no sigue una distribución normal, lo cual presenta asimetría positiva y valores atípicos en la cola superior
+
+
